@@ -413,6 +413,7 @@ test("result-owned settlement repairs an off-screen pending envelope", () => {
 		clearScreen() {},
 		setTitle() {},
 		setProgress() {},
+		setProgramStatus() {},
 	};
 	const tui = new TuiMainScreen(terminal, false);
 	const theme = { fg: (_color: string, text: string) => text, bold: (text: string) => text };

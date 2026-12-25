@@ -31,7 +31,7 @@
  changed the comparison and added a regression test.        ¶
 
 === w60 · assistant/thinking-streaming ===
-¶
+
 
 === w60 · assistant/prefix-gutter ===
                                                             ¶

@@ -147,7 +147,7 @@ export function installStatusLine(options: StatusLineInstallOptions): StatusLine
 
 	// Resolving the theme re-detects the glyph mode and allocates a fresh closure
 	// set. The status line renders on every frame, so keep the resolution per
-	// (Pi theme, config) pair — both identities change exactly when it must be redone.
+	// (Pi theme, config) pair; Pi announces new colours by calling invalidate().
 	let themeCache:
 		| { theme: ActivePiTheme; config: NormalizedPiOmpThemeConfig; resolved: ResolvedTheme; separator: string }
 		| undefined;
@@ -286,8 +286,10 @@ export function installStatusLine(options: StatusLineInstallOptions): StatusLine
 					return lines;
 				},
 				invalidate() {
-					// Pi supplies a fresh theme to the factory on theme replacement. Do not retain
-					// pre-rendered ANSI strings; the next render reads the current component theme.
+					// Pi keeps one theme object and swaps the colours behind it, so a theme
+					// switch shows up here and not as a new identity: drop everything painted.
+					themeCache = undefined;
+					lineCache.clear();
 					primaryComponent = secondary ? primaryComponent : component;
 					secondaryComponent = secondary ? component : secondaryComponent;
 					if (tui.requestRender) tui.requestRender();

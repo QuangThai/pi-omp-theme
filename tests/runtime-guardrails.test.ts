@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { type ExtensionAPI, type ExtensionContext, InteractiveMode } from "@earendil-works/pi-coding-agent";
 import type { ConfigFilePort } from "../extension-src/omp-theme/app/config-storage.js";
 import { decorateMessageUpdate } from "../extension-src/omp-theme/features/messages/index.js";
@@ -34,6 +35,7 @@ import {
 	KNOWN_NATIVE_IDENTITIES,
 	matchKnownNativeIdentity,
 	probePiCompatibility,
+	targetSpecs,
 } from "../extension-src/omp-theme/pi/compatibility-probe.js";
 import { probeHostBinding } from "../extension-src/omp-theme/pi/host-binding.js";
 import piOmpThemeExtension from "../extension-src/omp-theme/pi/index.js";
@@ -127,6 +129,24 @@ test("compatibility probing is identity-based rather than version-allowlisted", 
 		assert.equal("certificationTable" in report, false);
 	} finally {
 		assert.equal(disposePiCompatibilityProbe(report).complete, true);
+	}
+});
+
+test("every surface is recognized in the installed Pi's bundled runtime", async () => {
+	// The `pi` command runs dist/bundle; the package entry imported above is the
+	// modular build, whose sources (and fingerprints) differ.
+	const entry = fileURLToPath(import.meta.resolve("@earendil-works/pi-coding-agent"));
+	const bundle = (await import(pathToFileURL(join(dirname(entry), "bundle", "index.js")).href)) as Record<
+		string,
+		{ prototype: Record<string, unknown> }
+	>;
+	for (const spec of targetSpecs) {
+		const { name } = (spec.target as { constructor: { name: string } }).constructor;
+		const component = bundle[name];
+		assert.ok(component, `${name} is exported by the bundle`);
+		const native = spec.kind === "add-method" ? component : component.prototype[spec.method];
+		const key = `${spec.subtype}:${spec.method}`;
+		assert.ok(matchKnownNativeIdentity(key, native, { bundledRuntime: true }), `${key} is recognized`);
 	}
 });
 

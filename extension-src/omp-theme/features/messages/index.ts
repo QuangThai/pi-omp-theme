@@ -4,6 +4,7 @@
 // falls back to Pi's for anything else, so the measure stays identical.
 import { formatElapsedMs } from "../../shared/elapsed.js";
 import { displayKeyHint } from "../../shared/keybinding-hints.js";
+import { createLineCache, type LineCache } from "../../shared/line-cache.js";
 import { safeVisibleWidth as visibleWidth } from "../../shared/render-budget.js";
 import { thinkingDurationMs } from "./thinking-timing.js";
 
@@ -203,6 +204,9 @@ export type MessageDecorationSnapshot = Readonly<{
 	interruptHint?: boolean;
 }>;
 
+/** Rows with the gutter prefix, kept per message while Pi's own rows are unchanged. */
+const prefixCaches = new WeakMap<object, LineCache>();
+
 export function decorateMessageRender(
 	original: unknown,
 	instance: object,
@@ -223,7 +227,10 @@ export function decorateMessageRender(
 	// already-obtained result is the only safe fallback; retrying can mutate state.
 	const reducedWidth = width - visibleWidth(prefix);
 	const native = Reflect.apply(original, instance, [reducedWidth, ...args.slice(1)]);
-	return prefixNative(native, width, prefix) ?? native;
+	if (!Array.isArray(native)) return native;
+	let cached = prefixCaches.get(instance);
+	if (!cached) prefixCaches.set(instance, (cached = createLineCache()));
+	return cached(native, width, () => prefixNative(native, width, prefix) ?? native, prefix);
 }
 
 /** Spacer-like: renders empty lines and exposes only setLines among these surfaces. */
@@ -283,7 +290,7 @@ function unwrapPresentationChild(child: unknown): unknown {
  */
 function isBlankTextChild(child: unknown): boolean {
 	const candidate = unwrapPresentationChild(child) as
-		| { setCustomBgFn?: unknown; render?: (width: number) => string[] }
+		| { setCustomBgFn?: unknown; render?: (width: number) => readonly string[] }
 		| undefined;
 	if (typeof candidate?.setCustomBgFn !== "function" || typeof candidate.render !== "function") return false;
 	return contentText(candidate.render(0).join("\n")).trim() === "";
@@ -408,26 +415,31 @@ const LEADING_SGR = /^(?:\x1b\[[0-9;:]*m)*/;
 function promptMarkedChild(child: MarkableChild, marker: string, lead: number): MarkableChild {
 	const shift = Math.max(1, visibleWidth(marker)) + 1;
 	const gutter = " ".repeat(lead);
+	const cached = createLineCache();
+	const decorate = (rows: readonly string[], styled: string): string[] | undefined => {
+		let first = -1;
+		let last = -1;
+		const decorated: string[] = [];
+		for (const row of rows) {
+			const head = LEADING_SGR.exec(row)?.[0] ?? "";
+			const body = row.slice(head.length);
+			if (!body.startsWith(gutter)) return undefined;
+			const text = contentText(body).trim() !== "";
+			const marks = text && first < 0;
+			if (marks) first = decorated.length;
+			if (text) last = decorated.length;
+			decorated.push(`${gutter}${head}${marks ? `${styled} ` : " ".repeat(shift)}${body.slice(lead)}${gutter}`);
+		}
+		return first < 0 ? decorated : decorated.slice(first, last + 1);
+	};
 	return {
-		render(width: number): string[] {
+		render(width: number): readonly string[] {
 			const inner = width - lead - shift;
 			if (inner <= lead * 2 + 1) return child.render(width);
 			const styled = messageStyle.theme ? messageStyle.theme.fg("dim", marker) : marker;
 			const rows = child.render(inner);
-			let first = -1;
-			let last = -1;
-			const decorated: string[] = [];
-			for (const row of rows) {
-				const head = LEADING_SGR.exec(row)?.[0] ?? "";
-				const body = row.slice(head.length);
-				if (!body.startsWith(gutter)) return child.render(width);
-				const text = contentText(body).trim() !== "";
-				const marks = text && first < 0;
-				if (marks) first = decorated.length;
-				if (text) last = decorated.length;
-				decorated.push(`${gutter}${head}${marks ? `${styled} ` : " ".repeat(shift)}${body.slice(lead)}${gutter}`);
-			}
-			return first < 0 ? decorated : decorated.slice(first, last + 1);
+			// The marker takes its colour from the live theme, so it is part of the key.
+			return cached(rows, width, () => decorate(rows, styled) ?? child.render(width), styled);
 		},
 		invalidate() {
 			child.invalidate?.();
@@ -510,7 +522,7 @@ export function setMessageDecorationStyle(style: Partial<MessageStyle>): void {
 export const THINKING_SUMMARY_LABEL = "● Thinking…";
 
 type MarkableChild = {
-	render(width: number): string[];
+	render(width: number): readonly string[];
 	invalidate?(): void;
 	handleMouse?(event: unknown): unknown;
 };
@@ -532,11 +544,14 @@ function markedChild(child: MarkableChild, marker: string, lead: number): Markab
 	const markerWidth = Math.max(1, visibleWidth(marker));
 	const before = " ".repeat(lead);
 	const hang = " ".repeat(lead + markerWidth);
+	const cached = createLineCache();
 	return {
-		render(width: number): string[] {
+		render(width: number): readonly string[] {
 			if (width <= lead + markerWidth + 1) return child.render(width);
 			const lines = child.render(width - lead - markerWidth);
-			return lines.map((line, index) => `${index === 0 ? `${before}${marker}` : hang}${line}`);
+			return cached(lines, width, () =>
+				lines.map((line, index) => `${index === 0 ? `${before}${marker}` : hang}${line}`),
+			);
 		},
 		invalidate() {
 			child.invalidate?.();

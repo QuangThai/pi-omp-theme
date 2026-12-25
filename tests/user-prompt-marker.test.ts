@@ -13,7 +13,7 @@ import {
 	initTheme,
 	UserMessageComponent,
 } from "@earendil-works/pi-coding-agent";
-import { Markdown } from "@earendil-works/pi-tui";
+import { Box, Markdown } from "@earendil-works/pi-tui";
 import {
 	decorateMessageRender,
 	decorateMessageUpdate,
@@ -47,19 +47,34 @@ before(() => {
 	initTheme("dark", false);
 });
 
-type Rendered = { render(width: number): string[] };
+type Rendered = { render(width: number): readonly string[] };
 
-/** Pi 0.85's shape: the real component, a band Box around the Markdown. */
-function boxedPrompt(outputPad = 1, snapshot = markers): Rendered {
+/** The installed Pi's own component. */
+function nativePrompt(outputPad = 1, snapshot = markers): Rendered {
 	const component = new UserMessageComponent(PROMPT, getMarkdownTheme(), outputPad);
 	const { rebuild } = UserMessageComponent.prototype as unknown as { rebuild: unknown };
 	decorateUserMessageRebuild(rebuild, component, [], snapshot);
 	return component;
 }
 
+const background = (text: string) => `${BAND}${text}${BAND_END}`;
+
+/** Pi 0.85's shape: a band Box around the Markdown. */
+function boxedPrompt(outputPad = 1): Rendered {
+	return promptOf(outputPad, () => {
+		const band = new Box(outputPad, 1, background);
+		band.addChild(new Markdown(PROMPT, 0, 0, getMarkdownTheme()));
+		return band;
+	});
+}
+
 /** Pi 1.1's shape: one Markdown that pads and paints its own band. */
 function paintedPrompt(outputPad = 1): Rendered {
-	const background = (text: string) => `\x1b[48;2;15;18;22m${text}\x1b[49m`;
+	return promptOf(outputPad, () => new Markdown(PROMPT, outputPad, 1, getMarkdownTheme(), { bgColor: background }));
+}
+
+/** A user message with `child` as its content, zoned the way Pi zones it. */
+function promptOf(outputPad: number, child: () => unknown): Rendered {
 	const component = {
 		outputPad,
 		children: [] as unknown[],
@@ -69,7 +84,7 @@ function paintedPrompt(outputPad = 1): Rendered {
 		},
 	};
 	const rebuild = function (this: typeof component) {
-		this.children = [new Markdown(PROMPT, this.outputPad, 1, getMarkdownTheme(), { bgColor: background })];
+		this.children = [child()];
 	};
 	decorateUserMessageRebuild(rebuild, component, [], markers);
 	return component;
@@ -99,7 +114,7 @@ test("the prompt's text starts in the same column as the answer's", () => {
 	);
 	const answerRow = answer.render(80).find((line) => stripAnsi(line).includes("It builds."));
 	assert.ok(answerRow);
-	for (const prompt of [boxedPrompt(), paintedPrompt()]) {
+	for (const prompt of [nativePrompt(), boxedPrompt(), paintedPrompt()]) {
 		const firstRow = prompt.render(80).find((line) => stripAnsi(line).trim() !== "");
 		assert.ok(firstRow);
 		assert.match(stripAnsi(firstRow), /^ ❯ please/);
@@ -111,7 +126,7 @@ test("the prompt's text starts in the same column as the answer's", () => {
 });
 
 test("wrapped prompt rows hang under the text, and the band keeps the gutter clear", () => {
-	for (const prompt of [boxedPrompt(), paintedPrompt()]) {
+	for (const prompt of [nativePrompt(), boxedPrompt(), paintedPrompt()]) {
 		const lines = prompt.render(40);
 		const text = lines.filter((line) => stripAnsi(line).trim() !== "");
 		assert.ok(text.length > 1, "the prompt wraps at 40 columns");
@@ -199,7 +214,7 @@ test("an answer that opens with a link keeps its gutter prefix on that row", () 
 });
 
 test("with outputPad 0 the marker moves to the edge with the text", () => {
-	const firstRow = boxedPrompt(0)
+	const firstRow = nativePrompt(0)
 		.render(60)
 		.find((line) => stripAnsi(line).trim() !== "");
 	assert.match(stripAnsi(firstRow ?? ""), /^❯ please/);
@@ -207,7 +222,7 @@ test("with outputPad 0 the marker moves to the edge with the text", () => {
 
 test("without markers Pi's user message is untouched", () => {
 	const native = new UserMessageComponent(PROMPT, getMarkdownTheme(), 1);
-	const decorated = boxedPrompt(1, { ...markers, assistantMarker: false });
+	const decorated = nativePrompt(1, { ...markers, assistantMarker: false });
 	assert.deepEqual(decorated.render(60), native.render(60));
 });
 

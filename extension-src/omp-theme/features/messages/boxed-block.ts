@@ -24,7 +24,7 @@ export type MessageBlockOptions = {
 	title?: string;
 	/** Trailing label (the expand hint); a function decides per content width. */
 	right?: string | ((contentWidth: number) => string);
-	body: (contentWidth: number) => string[];
+	body: (contentWidth: number) => readonly string[];
 	hasDivider?: boolean | "auto";
 	icon?: string;
 	cache?: boolean;

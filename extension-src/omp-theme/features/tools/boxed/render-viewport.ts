@@ -30,7 +30,7 @@ export { getPresentationTui };
 const DOCK_ALLOWANCE_ROWS = 12;
 
 const rowHints = new Map<string, number>();
-const frozenPanels = new Map<string, { width: number; lines: string[] }>();
+const frozenPanels = new Map<string, { width: number; lines: readonly string[] }>();
 
 export function notePresentationTui(candidate: unknown): void {
 	noteSharedPresentationTui(candidate);
@@ -76,6 +76,10 @@ export function toolRowPlacement(toolCallId: string): ToolRowPlacement {
 	return hint - DOCK_ALLOWANCE_ROWS >= viewportTop ? "inside" : "above";
 }
 
+function sameRows(left: readonly string[], right: readonly string[]): boolean {
+	return left === right || (left.length === right.length && left.every((row, index) => row === right[index]));
+}
+
 /**
  * The lines a live panel should paint this pass.
  *
@@ -100,13 +104,16 @@ export function panelLines(
 	toolCallId: string,
 	variant: string,
 	width: number,
-	render: () => string[],
-): string[] {
+	render: () => readonly string[],
+): readonly string[] {
 	if (!toolCallId) return render();
 	const key = JSON.stringify([toolCallId, variant]);
 	const frozen = frozenPanels.get(key);
 	if (frozen && frozen.width === width && toolRowPlacement(toolCallId) === "above") return frozen.lines;
 	const lines = render();
+	// Pi skips a block that hands back the array it returned last time, so an
+	// unchanged panel keeps its array instead of a fresh copy per frame.
+	if (frozen && frozen.width === width && sameRows(frozen.lines, lines)) return frozen.lines;
 	// Keep every session-local painted copy until the session reset. Evicting by
 	// count is incorrect: a long transcript would eventually evict an active
 	// off-screen panel, and its next live update would force the very full redraw

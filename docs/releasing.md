@@ -51,7 +51,7 @@ Use npm account 2FA for manual publication and keep local credentials out of the
 ## Read-only tools E2E gate
 
 `npm run test:e2e:readonly-tools` builds and packs the current checkout, installs the
-artifact alongside Pi **0.99.1** and `pi-hashline-edit-pro` **4.5.1** in a temporary
+artifact alongside Pi **1.11.0** and `pi-hashline-edit-pro` **4.5.1** in a temporary
 directory, and runs the actual CLI via RPC. It needs npm registry access for setup,
 but makes no external model requests and never uses your Pi settings or credentials.
 A local deterministic provider drives `anchor_grep → replace` against a sandbox file;

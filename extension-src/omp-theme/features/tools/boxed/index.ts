@@ -99,7 +99,7 @@ function viewportStableCall(toolName: unknown, context: BoxedToolContext, compon
 		invalidate() {
 			component.invalidate?.();
 		},
-		render(width: number): string[] {
+		render(width: number): readonly string[] {
 			// Pi builds call and result renderers before painting. Compute this here,
 			// not when the wrapper is created, so semantic bash can consult the parsed
 			// result state installed by its result renderer in the same display pass.

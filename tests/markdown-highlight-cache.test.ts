@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { getMarkdownTheme, highlightCode } from "@earendil-works/pi-coding-agent";
 import {
 	markdownHighlightCacheSize,
 	resetMarkdownHighlightCache,
@@ -51,4 +52,12 @@ test("a language that never loads keeps rendering as plain code-block text", () 
 	const { highlight } = fakeHighlighter();
 	for (let index = 0; index < 3; index++) assert.deepEqual(highlight("x", "klingon"), ["<plain>x"]);
 	assert.equal(markdownHighlightCacheSize(), 0);
+});
+
+test("Pi's shared highlighter is left alone, so a theme switch recolours code", () => {
+	// Pi hands every markdown theme the same function; a cache owned by it would
+	// never notice the theme changing. Pi caches settled blocks itself.
+	const theme = getMarkdownTheme();
+	assert.equal(theme.highlightCode, highlightCode);
+	assert.equal(withCachedHighlight(theme), theme);
 });

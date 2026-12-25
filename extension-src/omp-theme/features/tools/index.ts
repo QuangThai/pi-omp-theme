@@ -4,6 +4,7 @@
 // falls back to Pi's for anything else, so the measure stays identical.
 import type { Component, TuiMouseEvent } from "@earendil-works/pi-tui";
 import type { BoxTheme } from "../../shared/box.js";
+import { createLineCache } from "../../shared/line-cache.js";
 import { safeVisibleWidth as visibleWidth } from "../../shared/render-budget.js";
 import { EMPTY_BATCH_COMPONENT } from "./boxed/batch.js";
 import { frameNativeToolResult, renderBoxedToolCall, renderBoxedToolResult } from "./boxed/index.js";
@@ -34,11 +35,13 @@ function withSideGutter<T>(component: T, gutter: number): T {
 	const inner = component as unknown as Component;
 	if (gutter <= 0 || typeof inner?.render !== "function" || (component as unknown) === EMPTY_BATCH_COMPONENT)
 		return component;
+	const lead = " ".repeat(gutter);
+	const cached = createLineCache();
 	const padded: Component = {
-		render(width: number): string[] {
+		render(width: number): readonly string[] {
 			if (width <= gutter * 2) return inner.render(width);
-			const lead = " ".repeat(gutter);
-			return inner.render(width - gutter * 2).map((line) => `${lead}${line}`);
+			const lines = inner.render(width - gutter * 2);
+			return cached(lines, width, () => lines.map((line) => `${lead}${line}`));
 		},
 		invalidate() {
 			inner.invalidate();

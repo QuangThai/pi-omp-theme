@@ -1,3 +1,5 @@
+import { highlightCode as piHighlightCode } from "@earendil-works/pi-coding-agent";
+
 /**
  * Memoized syntax highlighting for Pi's markdown.
  *
@@ -9,6 +11,11 @@
  *
  * Measured on Pi 0.84.2 with a 24 KB code-heavy reply streamed in 20 deltas:
  * 6.33 ms → 1.45 ms per delta, byte-identical output.
+ *
+ * Current Pi versions keep settled blocks themselves, and hand every theme the
+ * one shared `highlightCode` instead of a closure per theme. That function never
+ * changes identity, so a cache owned by it would outlive a theme switch and keep
+ * the old colours; there Pi's own cache is used alone.
  */
 
 /** Entries retained. Matches omp's highlight cache; a reply rarely holds more. */
@@ -78,7 +85,7 @@ export function withCachedHighlight(theme: unknown): unknown {
 	if (!theme || typeof theme !== "object") return theme;
 	const candidate = theme as MarkdownThemeLike;
 	const native = candidate.highlightCode;
-	if (typeof native !== "function") return theme;
+	if (typeof native !== "function" || native === piHighlightCode) return theme;
 	return { ...candidate, highlightCode: memoize(native.bind(candidate), native) };
 }
 

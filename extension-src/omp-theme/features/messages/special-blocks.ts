@@ -154,7 +154,7 @@ function createMarkdownBody(
 	text: string,
 	markdownTheme: MarkdownTheme | undefined,
 	theme: BoxTheme,
-): (contentWidth: number) => string[] {
+): (contentWidth: number) => readonly string[] {
 	const md = new Markdown(text || "", 0, 0, markdownTheme as MarkdownTheme, bodyTextStyle(theme));
 	return (contentWidth: number) => md.render(contentWidth);
 }
@@ -294,7 +294,7 @@ function patchCustomMessage(instance: MessageBlockInstance, _original: () => voi
 				const block = renderBoxedMessageBlock(theme, {
 					kind: "Custom",
 					title: customType,
-					body: (contentWidth) => (component as { render(width: number): string[] }).render(contentWidth),
+					body: (contentWidth) => (component as { render(width: number): readonly string[] }).render(contentWidth),
 					icon: "⊟",
 					hasDivider: "auto",
 					cache: false,

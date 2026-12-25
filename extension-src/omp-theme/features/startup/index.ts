@@ -53,7 +53,7 @@ export type StartupTheme = ActiveTheme;
 
 function activeThemeFromPi(theme: unknown): ActiveTheme {
 	if (!theme || typeof theme !== "object") return {};
-	const candidate = theme as { fg?: (token: string, text?: string) => string; colors?: Record<string, string> };
+	const candidate = theme as { fg?: (token: string, text?: string) => string; colors?: Readonly<Record<string, unknown>> };
 	return {
 		...(candidate.colors ? { colors: candidate.colors } : {}),
 		...(candidate.fg ? { fg: (color: string, text: string) => candidate.fg?.(color, text) ?? text } : {}),

@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 // the developer's Pi directory or makes external model requests.
 const npmCli = process.env.npm_execpath;
 assert.ok(npmCli, "Run via npm run test:e2e:readonly-tools");
-const piVersion = process.env.PI_E2E_PI_VERSION || "0.99.1";
+const piVersion = process.env.PI_E2E_PI_VERSION || "1.11.0";
 const hashlineVersion = "4.5.1";
 const repo = process.cwd();
 const manifest = JSON.parse(readFileSync("package.json", "utf8"));

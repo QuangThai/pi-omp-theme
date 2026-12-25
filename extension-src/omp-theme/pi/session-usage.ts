@@ -21,7 +21,8 @@ interface UsageTotals {
 /**
  * Aggregate cumulative token/cost usage from all session entries, mirroring
  * Pi's native footer: assistant messages always carry usage, tool results and
- * compaction/branch summaries carry it when available.
+ * compaction/branch summaries carry it when available. Usage that
+ * belongs to no message (cache warming, `pi.appendUsage()`) is its own entry.
  */
 export function usageFromSession(session: SessionUsageSource): UsageSnapshot | undefined {
 	const totals: UsageTotals = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0 };
@@ -33,7 +34,10 @@ export function usageFromSession(session: SessionUsageSource): UsageSnapshot | u
 			if (!usage) continue;
 			addUsage(totals, usage);
 			sawUsage = true;
-		} else if ((entry.type === "branch_summary" || entry.type === "compaction") && entry.usage) {
+		} else if (
+			(entry.type === "usage" || entry.type === "branch_summary" || entry.type === "compaction") &&
+			entry.usage
+		) {
 			addUsage(totals, entry.usage);
 			sawUsage = true;
 		}

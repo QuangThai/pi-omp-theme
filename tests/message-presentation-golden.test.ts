@@ -247,7 +247,7 @@ type SpecialFixture = {
 	markdownTheme?: unknown;
 };
 
-function renderSpecial(subtype: SpecialBlockSubtype, fixture: SpecialFixture): string[] {
+function renderSpecial(subtype: SpecialBlockSubtype, fixture: SpecialFixture): readonly string[] {
 	let child: Component | undefined;
 	const instance = {
 		...fixture,
@@ -273,7 +273,7 @@ function renderSpecial(subtype: SpecialBlockSubtype, fixture: SpecialFixture): s
 	return child.render(WIDTH);
 }
 
-const SPECIAL_CASES: ReadonlyArray<{ id: string; render(): string[] }> = [
+const SPECIAL_CASES: ReadonlyArray<{ id: string; render(): readonly string[] }> = [
 	{
 		id: "special/compaction",
 		render: () =>
@@ -382,7 +382,7 @@ after(() => {
 	if (UPDATE_GOLDEN) writeGoldenSections(GOLDEN_FILE, "Message presentation golden (¶ marks end of line)", SOURCE, actual);
 });
 
-function check(key: string, lines: string[], styled: boolean): void {
+function check(key: string, lines: readonly string[], styled: boolean): void {
 	for (const [index, line] of lines.entries()) {
 		assert.ok(visibleWidth(line) <= WIDTH, `line ${index + 1} overflows width ${WIDTH}: ${plainLine(line)}`);
 	}

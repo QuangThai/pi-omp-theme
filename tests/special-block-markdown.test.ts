@@ -63,7 +63,7 @@ function drawnIn(line: string, color: string): string {
 		.join("");
 }
 
-function renderCustomMessage(theme: BoxTheme, content: string): string[] {
+function renderCustomMessage(theme: BoxTheme, content: string): readonly string[] {
 	setSpecialBlockTheme(theme);
 	let child: Component | undefined;
 	const instance = {

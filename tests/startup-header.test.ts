@@ -83,7 +83,7 @@ test("as Pi's header the card keeps one blank row below it; as a widget it adds 
 	// Pi puts no spacer before the first message of an empty chat, and a quiet
 	// startup puts none after the header either. The widget slot sits under
 	// Pi's own spacer, right above the editor.
-	type Factory = (tui: unknown, theme: unknown) => { render(width: number): string[] };
+	type Factory = (tui: unknown, theme: unknown) => { render(width: number): readonly string[] };
 	let header: Factory | undefined;
 	let widget: Factory | undefined;
 	const mount = (host: StartupHost) =>

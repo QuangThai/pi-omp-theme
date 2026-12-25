@@ -28,7 +28,7 @@ type EditorHost = Pick<ExtensionUIContext, "setEditorComponent"> & {
 		getThinkingBorderColor?: (level: ThinkingLevel) => (str: string) => string;
 		/** Pi's semantic colouring; needed to paint the status hosted in the border. */
 		fg?(color: string, text: string): string;
-		colors?: Record<string, string>;
+		colors?: Readonly<Record<string, unknown>>;
 	};
 };
 
@@ -50,7 +50,7 @@ interface EditorOptions {
 	fullTheme?: {
 		getThinkingBorderColor?: (level: ThinkingLevel) => (str: string) => string;
 		fg?(color: string, text: string): string;
-		colors?: Record<string, string>;
+		colors?: Readonly<Record<string, unknown>>;
 	};
 	onSnapshot: (snapshot: StatusSnapshot) => void;
 }

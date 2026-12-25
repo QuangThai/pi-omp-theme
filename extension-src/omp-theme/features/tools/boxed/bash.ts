@@ -383,7 +383,7 @@ function bashBodyComponent(preview: Component, emptyLines: string[] | undefined)
 	if (!emptyLines) return preview;
 	return {
 		invalidate: () => preview.invalidate(),
-		render(width: number): string[] {
+		render(width: number): readonly string[] {
 			const lines = preview.render(width);
 			return lines.length > 0 ? lines : emptyLines;
 		},
@@ -1026,7 +1026,7 @@ function renderSemanticPanel(theme: BoxTheme, toolCallId: string, context: Boxed
 		invalidate() {
 			panel.invalidate();
 		},
-		render(width: number): string[] {
+		render(width: number): readonly string[] {
 			// The unparsed fallback already renders an inline Bash block.
 			if (!state || state.fallback) return panel.render(width);
 			if (isBashTreeClass(state.cls)) {
@@ -1130,7 +1130,7 @@ function renderSemanticPanelBody(theme: BoxTheme, toolCallId: string, context: B
 	const state = semanticStates.get(toolCallId);
 	return {
 		invalidate() {},
-		render(width: number): string[] {
+		render(width: number): readonly string[] {
 			if (!state) return [];
 			if (state.fallback) return renderBoxedBashCall(theme, state.command.split("\n"), context).render(width);
 			if (isBashTreeClass(state.cls)) {

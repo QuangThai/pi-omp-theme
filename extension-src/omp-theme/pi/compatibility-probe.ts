@@ -72,6 +72,12 @@ export const KNOWN_NATIVE_IDENTITIES: Readonly<Record<string, readonly KnownNati
 			fingerprint: "e177a5a7",
 			sourceMarkers: Object.freeze(["getMarkdownTheme()", "codeBlockIndent", "getCodeBlockIndent"]),
 		}),
+		// Pi 1.11, modular runtime.
+		Object.freeze({
+			name: "getMarkdownThemeWithSettings",
+			arity: 0,
+			fingerprint: "d38046b9",
+		}),
 	]),
 	"native-extension-widget:setExtensionWidget": Object.freeze([
 		Object.freeze({
@@ -98,6 +104,12 @@ export const KNOWN_NATIVE_IDENTITIES: Readonly<Record<string, readonly KnownNati
 			fingerprint: "a9be09a3",
 			sourceMarkers: Object.freeze(["hasToolCalls", "OSC133_ZONE_START", "OSC133_ZONE_END", "OSC133_ZONE_FINAL"]),
 		}),
+		// Pi 1.11, modular runtime.
+		Object.freeze({
+			name: "render",
+			arity: 1,
+			fingerprint: "4710a343",
+		}),
 	]),
 	"native-user-message:rebuild": Object.freeze([
 		// Pi 0.85: a band Box around the Markdown.
@@ -117,6 +129,12 @@ export const KNOWN_NATIVE_IDENTITIES: Readonly<Record<string, readonly KnownNati
 			arity: 0,
 			fingerprint: "dca665dc",
 			sourceMarkers: Object.freeze(["userMessageText", "userMessageBg", "outputPad", "markdownTransformers"]),
+		}),
+		// Pi 1.11, modular runtime.
+		Object.freeze({
+			name: "rebuild",
+			arity: 0,
+			fingerprint: "29f11b38",
 		}),
 	]),
 	"native-assistant-message:updateContent": Object.freeze([
@@ -151,6 +169,12 @@ export const KNOWN_NATIVE_IDENTITIES: Readonly<Record<string, readonly KnownNati
 			arity: 1,
 			fingerprint: "80e338d2",
 		}),
+		// Pi 1.11, modular runtime.
+		Object.freeze({
+			name: "updateContent",
+			arity: 1,
+			fingerprint: "294ba40e",
+		}),
 	]),
 	"native-compaction-message:updateDisplay": Object.freeze([
 		Object.freeze({
@@ -163,6 +187,12 @@ export const KNOWN_NATIVE_IDENTITIES: Readonly<Record<string, readonly KnownNati
 			arity: 0,
 			fingerprint: "5118a51d",
 			sourceMarkers: Object.freeze(["Compacted from", "customMessageLabel", "customMessageText"]),
+		}),
+		// Pi 1.11, modular runtime.
+		Object.freeze({
+			name: "updateDisplay",
+			arity: 0,
+			fingerprint: "75f83da8",
 		}),
 	]),
 	"native-branch-message:updateDisplay": Object.freeze([
@@ -177,6 +207,12 @@ export const KNOWN_NATIVE_IDENTITIES: Readonly<Record<string, readonly KnownNati
 			fingerprint: "2185274e",
 			sourceMarkers: Object.freeze(["Branch Summary", "customMessageLabel", "customMessageText"]),
 		}),
+		// Pi 1.11, modular runtime.
+		Object.freeze({
+			name: "updateDisplay",
+			arity: 0,
+			fingerprint: "853790dd",
+		}),
 	]),
 	"native-skill-message:updateDisplay": Object.freeze([
 		Object.freeze({
@@ -190,6 +226,12 @@ export const KNOWN_NATIVE_IDENTITIES: Readonly<Record<string, readonly KnownNati
 			fingerprint: "4051fd65",
 			sourceMarkers: Object.freeze(["skillBlock", "customMessageLabel", "customMessageText"]),
 		}),
+		// Pi 1.11, modular runtime.
+		Object.freeze({
+			name: "updateDisplay",
+			arity: 0,
+			fingerprint: "4f7bb9dd",
+		}),
 	]),
 	"native-custom-message:rebuild": Object.freeze([
 		Object.freeze({
@@ -202,6 +244,12 @@ export const KNOWN_NATIVE_IDENTITIES: Readonly<Record<string, readonly KnownNati
 			arity: 0,
 			fingerprint: "b89987cc",
 			sourceMarkers: Object.freeze(["customRenderer", "customComponent", "customMessageLabel", "customMessageText"]),
+		}),
+		// Pi 1.11, modular runtime.
+		Object.freeze({
+			name: "rebuild",
+			arity: 0,
+			fingerprint: "c1e7746b",
 		}),
 	]),
 	"tool-call-renderer:getCallRenderer": Object.freeze([
@@ -270,6 +318,12 @@ export const KNOWN_NATIVE_IDENTITIES: Readonly<Record<string, readonly KnownNati
 			arity: 2,
 			fingerprint: "98d22d96",
 			sourceMarkers: Object.freeze(["outputLines", "contentContainer", "Running...", "setComplete", "appendOutput"]),
+		}),
+		// Pi 1.11, modular runtime.
+		Object.freeze({
+			name: "BashExecutionComponent",
+			arity: 2,
+			fingerprint: "fc952f5c",
 		}),
 	]),
 });

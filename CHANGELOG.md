@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- **Long transcripts render faster on current Pi.** Pi 1.6+ skips blocks whose rows did not change, but the theme rebuilt the rows of every message and tool block on each frame. Unchanged blocks now keep their rows.
+- The development and test baseline is Pi 1.11 (was 0.85), and the read-only tools E2E gate runs against it. The tests also check that every decorated surface is recognized in Pi's bundled runtime, the one the `pi` command starts.
+
+### Fixed
+
+- **The status line's cost and token totals left out usage that belongs to no message**, such as cache warming and what extensions record with `pi.appendUsage()`. They now count it, as Pi's own footer does.
+- **Switching themes could leave code blocks in the old theme's colours** on current Pi. Pi now shares one highlighter across themes, so the theme's highlight cache never noticed the switch. Pi caches finished code blocks itself, so the theme's cache steps aside there.
+- **The status line kept the old theme's colours after a theme switch** until its text next changed. It now repaints with the switch.
+- Message and special-block styling is recognized when Pi 1.11 runs from its unbundled build.
+
 ## [1.0.26] - 2026-10-12
 
 ### Changed

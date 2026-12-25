@@ -42,7 +42,8 @@ export type SemanticToken =
 export interface ActiveTheme {
 	fg?: (color: string, text: string) => string;
 	bg?: (color: string, text: string) => string;
-	colors?: Record<string, string>;
+	/** Presence marks a coloured theme; values are strings before Pi 1.x, colour objects since. */
+	colors?: Readonly<Record<string, unknown>>;
 }
 
 export interface ResolvedTheme {

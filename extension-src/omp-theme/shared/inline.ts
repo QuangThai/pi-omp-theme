@@ -159,7 +159,7 @@ export function inlineMoreRow(theme: BoxTheme, omitted: number, expanded: boolea
 export function inlineBlock(
 	theme: BoxTheme,
 	header: { status: InlineStatus; name: string; args: string } | undefined,
-	body?: (contentWidth: number) => string[],
+	body?: (contentWidth: number) => readonly string[],
 	options: { continues?: boolean } = {},
 ): Component {
 	let cache: { width: number; lines: string[] } | undefined;
